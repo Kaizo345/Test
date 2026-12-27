@@ -1,0 +1,22 @@
+name: Build libmodui
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Embed PNG
+        run: xxd -i button.png > button_png.h
+
+      - name: Compile for arm64
+        run: |
+          "$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android21-clang++" \
+            -shared -fPIC -O2 -static-libstdc++ \
+            modui.cpp -o libmodui.so -llog
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libmodui
+          path: libmodui.so
